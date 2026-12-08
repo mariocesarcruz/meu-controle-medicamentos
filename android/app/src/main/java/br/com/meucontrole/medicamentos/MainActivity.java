@@ -63,6 +63,19 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void permissions(){runOnUiThread(()->{
    if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},102);else exact();
   });}
+  @JavascriptInterface public String soundName(){return getSharedPreferences("private_data",MODE_PRIVATE).getString("sound_name","Som padrão do Android");}
+  @JavascriptInterface public void chooseSound(){runOnUiThread(()->{
+   Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("audio/*");i.addCategory(Intent.CATEGORY_OPENABLE);
+   i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+   try{startActivityForResult(i,104);}catch(Exception e){Toast.makeText(MainActivity.this,"Não foi possível abrir o seletor de áudio.",Toast.LENGTH_LONG).show();}
+  });}
+  @JavascriptInterface public void resetSound(){runOnUiThread(()->{
+   AlarmReceiver.changeSound(MainActivity.this,null,"Som padrão do Android");
+   web.evaluateJavascript("refreshAlarmStatus()",null);
+  });}
+  @JavascriptInterface public void soundSettings(){runOnUiThread(()->{
+   startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID,AlarmReceiver.channelId(MainActivity.this)));
+  });}
   @JavascriptInterface public void test(){runOnUiThread(()->{
    if(!AlarmReceiver.exact(MainActivity.this)||!AlarmReceiver.notifications(MainActivity.this)){Toast.makeText(MainActivity.this,"Autorize alarmes e notificações primeiro.",Toast.LENGTH_LONG).show();return;}
    AlarmReceiver.test(MainActivity.this);Toast.makeText(MainActivity.this,"Teste programado em 15 segundos.",Toast.LENGTH_LONG).show();
@@ -74,6 +87,18 @@ public class MainActivity extends Activity {
  @Override protected void onActivityResult(int r,int c,Intent d){
   super.onActivityResult(r,c,d);
   if(r==101&&chooser!=null){chooser.onReceiveValue(c==RESULT_OK&&d!=null&&d.getData()!=null?new Uri[]{d.getData()}:null);chooser=null;}
+  if(r==104&&c==RESULT_OK&&d!=null&&d.getData()!=null){
+   Uri uri=d.getData();
+   try{
+    getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    try(java.io.InputStream in=getContentResolver().openInputStream(uri)){if(in==null||in.read()==-1)throw new java.io.IOException("Áudio vazio");}
+    String name="Áudio personalizado";
+    try(android.database.Cursor cursor=getContentResolver().query(uri,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){if(cursor!=null&&cursor.moveToFirst()&&cursor.getString(0)!=null)name=cursor.getString(0);}
+    AlarmReceiver.changeSound(this,uri,name);
+    Toast.makeText(this,"Som salvo. Faça o teste de alarme.",Toast.LENGTH_LONG).show();
+   }catch(Exception e){Toast.makeText(this,"Não foi possível usar este áudio. Escolha um arquivo local.",Toast.LENGTH_LONG).show();}
+   web.evaluateJavascript("refreshAlarmStatus()",null);
+  }
   if(r==103){if(c==RESULT_OK&&d!=null&&pendingExport!=null){try(OutputStream o=getContentResolver().openOutputStream(d.getData())){o.write(pendingExport.getBytes(StandardCharsets.UTF_8));Toast.makeText(this,"Backup salvo.",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"Não foi possível salvar.",Toast.LENGTH_LONG).show();}}pendingExport=null;}
  }
 }

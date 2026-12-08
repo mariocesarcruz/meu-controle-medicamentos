@@ -1,0 +1,20 @@
+MEU CONTROLE DE MEDICAMENTOS — VERSÃO INICIAL
+
+Conteúdo:
+- index.html: aplicativo funcional inicial
+- manifest.webmanifest: metadados para instalação como PWA
+- sw.js: cache básico para uso offline após primeira carga
+
+IMPORTANTE:
+1. Esta é uma versão inicial de teste, não um APK nativo.
+2. Para instalar como aplicativo PWA e habilitar o cache offline, os arquivos precisam ser publicados em um endereço HTTPS.
+3. O armazenamento atual é local no navegador do aparelho.
+4. O backup desta versão é manual: toque em Backup > Exportar backup e salve o JSON no Google Drive. Para recuperar, use Restaurar backup.
+5. Os lembretes experimentais funcionam enquanto a página está aberta. O Android/navegador pode suspender a página em segundo plano. Ainda não são alarmes confiáveis de aplicativo nativo.
+6. A integração automática com Google Drive e notificações nativas serão etapas posteriores.
+7. Não use o aplicativo para decidir doses, alterar horários prescritos ou compensar doses esquecidas. Siga a orientação do profissional de saúde.
+
+PRIMEIROS PASSOS:
+- Abra index.html em um navegador para testar a interface.
+- Cadastre um medicamento fictício primeiro para conhecer o fluxo.
+- Não coloque informações médicas sensíveis em um dispositivo compartilhado.

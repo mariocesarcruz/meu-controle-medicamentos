@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7657e8">
+<title>Meu Controle de Medicamentos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--purple:#7657e8;--ink:#20243a;--muted:#737891;--bg:#f5f4fb;--card:#fff;--green:#20a779;--orange:#ee9a38;--red:#df5b68}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#7657e8,#a26ce8);color:white;padding:24px 18px 30px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:20px;font-weight:800}.sub{opacity:.88;font-size:13px;margin-top:5px}
+main{max-width:720px;margin:auto;padding:16px 14px 90px}.date{font-size:13px;opacity:.9}
+.progress-card{background:#fff;color:var(--ink);padding:16px;border-radius:18px;margin-top:20px;box-shadow:0 8px 25px #39236a20}
+.progress-head{display:flex;justify-content:space-between;align-items:center}.big{font-size:27px;font-weight:800}.track{height:9px;background:#eeeaf9;border-radius:99px;overflow:hidden;margin-top:12px}.fill{height:100%;width:0;background:linear-gradient(90deg,#21b889,#73d7ac);border-radius:99px;transition:width .2s}
+.section{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border-radius:17px;padding:15px;margin-bottom:11px;box-shadow:0 3px 14px #29234b0b}
+.med{display:flex;align-items:center;gap:12px}.pill{width:44px;height:44px;border-radius:14px;background:#f0ebff;display:grid;place-items:center;font-size:22px;flex:none}
+.medinfo{flex:1;min-width:0}.medname{font-weight:750}.detail{font-size:13px;color:var(--muted);margin-top:3px}
+.status{font-size:11px;padding:5px 9px;border-radius:99px;background:#f0eef7;color:#716b86;white-space:nowrap}.status.done{background:#e2f7ef;color:#16845f}.status.late{background:#fff0dc;color:#a96310}
+.actions{display:flex;gap:8px;margin-top:12px}.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer}.primary{background:var(--purple);color:white}.soft{background:#f0edfb;color:#654bd0}.success{background:#e2f7ef;color:#16845f}.danger{background:#fff0f1;color:#bd3f50}.wide{width:100%}
+.empty{text-align:center;padding:24px 12px;color:var(--muted)}.empty b{display:block;color:var(--ink);margin-bottom:5px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid #e9e6f2;display:flex;justify-content:center;gap:5px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:#85839a;padding:8px 4px;border-radius:12px;font-weight:650;font-size:11px}nav button.active{background:#f0edff;color:var(--purple)}nav span{display:block;font-size:19px;margin-bottom:2px}
+.page{display:none}.page.active{display:block}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select{width:100%;padding:13px;border:1px solid #e3e0ed;border-radius:12px;font:inherit;background:white;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.days{display:flex;flex-wrap:wrap;gap:7px}.day{border:1px solid #e2deef;background:white;border-radius:10px;padding:8px 10px;font-size:12px}.day input{width:auto;margin:0 4px 0 0}
+.form-actions{display:flex;gap:9px;margin-top:18px}.form-actions>*{flex:1}
+.logrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f0eef5}.logrow:last-child{border:0}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+.notice{background:#fff7e8;border:1px solid #f5dfb7;color:#805514;border-radius:13px;padding:12px;font-size:12px;line-height:1.45;margin-top:12px}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#24213a;color:white;padding:11px 16px;border-radius:12px;font-size:13px;display:none;z-index:9;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">💊 Meu Controle</div><div class="sub">Sua rotina de medicamentos, mais organizada.</div></div><div style="font-size:28px">🌈</div></div>
+<div class="progress-card"><div class="date" id="todayLabel"></div><div class="progress-head"><div><div class="muted">Doses registradas hoje</div><div class="big" id="progressText">0 de 0</div></div><div style="font-size:30px">✨</div></div><div class="track"><div class="fill" id="progressFill"></div></div></div>
+</header>
+<main>
+<section class="page active" id="homePage">
+ <div class="section"><h2>Agenda de hoje</h2><span class="muted" id="todayCount"></span></div>
+ <div id="todayList"></div>
+ <div class="notice">Este aplicativo registra os horários e as doses que você informar. Ele não substitui a orientação do profissional de saúde. Siga sempre a prescrição recebida.</div>
+ <div class="section"><h2>Acesso rápido</h2></div>
+ <div class="grid2"><button class="btn soft" onclick="showPage('meds')">＋ Cadastrar medicamento</button><button class="btn soft" onclick="showPage('history')">▦ Ver histórico</button></div>
+</section>
+<section class="page" id="medsPage">
+ <div class="section"><h2>Meus medicamentos</h2><button class="btn primary" onclick="openForm()">＋ Adicionar</button></div>
+ <div id="medList"></div>
+ <div id="medForm" class="card hidden">
+  <h3 id="formTitle" style="margin:0">Novo medicamento</h3>
+  <label>Nome do medicamento</label><input id="mName" placeholder="Ex.: Medicamento prescrito">
+  <div class="grid2"><div><label>Dosagem / instrução</label><input id="mDose" placeholder="Ex.: 1 comprimido"></div><div><label>Via (opcional)</label><select id="mRoute"><option>Oral</option><option>Uso tópico</option><option>Inalatória</option><option>Outra</option></select></div></div>
+  <label>Horários</label><div id="times"></div><button class="btn soft" onclick="addTime()">＋ Adicionar horário</button>
+  <label>Dias da semana</label><div class="days" id="days"></div>
+  <label>Data de início</label><input type="date" id="mStart">
+  <label>Data de término (opcional)</label><input type="date" id="mEnd">
+  <label>Observações (opcional)</label><input id="mNotes" placeholder="Anotações da prescrição">
+  <div class="form-actions"><button class="btn soft" onclick="closeForm()">Cancelar</button><button class="btn primary" onclick="saveMed()">Salvar medicamento</button></div>
+ </div>
+</section>
+<section class="page" id="historyPage">
+ <div class="section"><h2>Histórico de registros</h2></div>
+ <div class="card"><label>Consultar data</label><input type="date" id="historyDate" onchange="renderHistory()"></div>
+ <div class="card" id="historyList"></div>
+</section>
+<section class="page" id="statsPage">
+ <div class="section"><h2>Resumo</h2></div>
+ <div class="grid2"><div class="card"><div class="muted">Medicamentos ativos</div><div class="big" id="activeCount">0</div></div><div class="card"><div class="muted">Registros hoje</div><div class="big" id="doneCount">0</div></div></div>
+ <div class="card"><h3 style="margin-top:0">Últimos 7 dias</h3><div id="weeklyStats"></div></div>
+</section>
+<section class="page" id="backupPage">
+ <div class="section"><h2>Backup e dados</h2></div>
+ <div class="card"><h3 style="margin-top:0">☁️ Cópia de segurança</h3><p class="muted">Exporte um arquivo de backup e salve-o no Google Drive. Para recuperar os dados, importe esse arquivo neste aplicativo.</p><button class="btn primary wide" onclick="exportBackup()">⬇ Exportar backup</button><label class="btn soft wide" style="text-align:center;margin-top:10px">⬆ Restaurar backup<input type="file" accept="application/json,.json" onchange="importBackup(event)" class="hidden"></label><div class="notice">Nesta primeira versão, o envio ao Drive é manual: depois de exportar, escolha Google Drive no menu de compartilhamento/salvamento do Android. A sincronização automática será uma etapa posterior.</div></div>
+ <div class="card"><h3 style="margin-top:0">Lembretes</h3><p class="muted">Ative as notificações enquanto o aplicativo estiver aberto. O navegador pode limitar lembretes em segundo plano; esta versão ainda não substitui um alarme nativo do Android.</p><button class="btn soft wide" onclick="enableNotifications()">Ativar notificações</button><div class="small" id="notifyState" style="margin-top:8px"></div></div>
+ <div class="card"><h3 style="margin-top:0">Privacidade</h3><p class="muted">Seus dados ficam armazenados localmente neste navegador. Não inclua informações que não sejam necessárias.</p><button class="btn danger wide" onclick="clearAll()">Apagar todos os dados deste aparelho</button></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Hoje</button>
+<button data-page="meds" onclick="showPage('meds')"><span>💊</span>Medicamentos</button>
+<button data-page="history" onclick="showPage('history')"><span>▦</span>Histórico</button>
+<button data-page="stats" onclick="showPage('stats')"><span>▤</span>Resumo</button>
+<button data-page="backup" onclick="showPage('backup')"><span>☁</span>Backup</button>
+</nav><div class="toast" id="toast"></div>
+<script>
+const KEY='meuControleMedicamentos_v1';
+let data=load(), editing=null, timeCount=0;
+const weekdays=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{meds:[],logs:[]}}catch(e){return {meds:[],logs:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function iso(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pretty(s){return new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(p+'Page').classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));renderAll()}
+function isScheduled(m,date){let d=new Date(date+'T12:00:00').getDay();return (m.days||[]).includes(d)&&date>=m.start&&(!m.end||date<=m.end)}
+function logsFor(m,date){return data.logs.filter(l=>l.medId===m.id&&l.date===date)}
+function doseKey(m,t,date){return m.id+'|'+date+'|'+t}
+function status(m,t,date){let l=data.logs.find(x=>x.key===doseKey(m,t,date));return l?.status||'pending'}
+function doseItems(date){let a=[];data.meds.filter(m=>m.active&&isScheduled(m,date)).forEach(m=>(m.times||[]).forEach(t=>a.push({m,t,s:status(m,t,date)})));return a.sort((a,b)=>a.t.localeCompare(b.t))}
+function renderHome(){let d=iso(),items=doseItems(d),done=items.filter(x=>x.s==='taken').length;document.getElementById('todayLabel').textContent=pretty(d);document.getElementById('progressText').textContent=done+' de '+items.length;document.getElementById('progressFill').style.width=(items.length?done/items.length*100:0)+'%';document.getElementById('todayCount').textContent=items.length+' horário(s)';
+let el=document.getElementById('todayList');if(!items.length){el.innerHTML='<div class="card empty"><b>Nenhum horário cadastrado para hoje</b>Adicione um medicamento e configure os dias e horários.</div>';return}
+el.innerHTML=items.map(x=>`<div class="card"><div class="med"><div class="pill">💊</div><div class="medinfo"><div class="medname">${esc(x.m.name)}</div><div class="detail">${esc(x.t)} · ${esc(x.m.dose||'Dose não informada')}</div></div><span class="status ${x.s==='taken'?'done':x.s==='skipped'?'late':''}">${x.s==='taken'?'Tomado':x.s==='skipped'?'Não tomado':'Pendente'}</span></div><div class="actions">${x.s==='taken'?`<button class="btn soft wide" onclick="undoDose('${x.m.id}','${x.t}','${d}')">Desfazer registro</button>`:`<button class="btn success wide" onclick="markDose('${x.m.id}','${x.t}','${d}','taken')">✓ Tomei</button><button class="btn soft" onclick="markDose('${x.m.id}','${x.t}','${d}','skipped')">Não tomei</button>`}</div></div>`).join('')}
+function renderMeds(){let el=document.getElementById('medList');if(!data.meds.length){el.innerHTML='<div class="card empty"><b>Seus medicamentos aparecerão aqui</b>Toque em “Adicionar” para cadastrar o primeiro.</div>';return}el.innerHTML=data.meds.map(m=>`<div class="card"><div class="med"><div class="pill">💊</div><div class="medinfo"><div class="medname">${esc(m.name)}</div><div class="detail">${esc(m.dose||'Dose não informada')} · ${(m.times||[]).join(', ')}</div><div class="detail">${(m.days||[]).map(d=>weekdays[d]).join(', ')}</div></div><span class="status ${m.active?'done':''}">${m.active?'Ativo':'Pausado'}</span></div><div class="actions"><button class="btn soft" onclick="editMed('${m.id}')">Editar</button><button class="btn soft" onclick="toggleMed('${m.id}')">${m.active?'Pausar':'Ativar'}</button><button class="btn danger" onclick="deleteMed('${m.id}')">Excluir</button></div></div>`).join('')}
+function markDose(id,t,date,s){let m=data.meds.find(x=>x.id===id);let key=doseKey(m,t,date);data.logs=data.logs.filter(x=>x.key!==key);data.logs.push({key,medId:id,medName:m.name,time:t,date,status:s,recordedAt:new Date().toISOString()});persist();toast(s==='taken'?'Registro salvo!':'Dose registrada como não tomada.')}
+function undoDose(id,t,date){data.logs=data.logs.filter(x=>x.key!==doseKey(data.meds.find(x=>x.id===id),t,date));persist();toast('Registro desfeito.')}
+function openForm(m=null){editing=m?.id||null;document.getElementById('formTitle').textContent=m?'Editar medicamento':'Novo medicamento';['mName','mDose','mNotes'].forEach((id,i)=>document.getElementById(id).value=m?[m.name,m.dose||'',m.notes||''][i]:'');document.getElementById('mRoute').value=m?.route||'Oral';document.getElementById('mStart').value=m?.start||iso();document.getElementById('mEnd').value=m?.end||'';document.getElementById('days').innerHTML=weekdays.map((d,i)=>`<label class="day"><input type="checkbox" value="${i}" ${m?(m.days||[]).includes(i)?'checked':'':'checked'}>${d}</label>`).join('');document.getElementById('times').innerHTML='';timeCount=0;(m?.times||['08:00']).forEach(addTime);document.getElementById('medForm').classList.remove('hidden');document.getElementById('medForm').scrollIntoView({behavior:'smooth'})}
+function addTime(v=''){let id='time'+(++timeCount),wrap=document.createElement('div');wrap.className='grid2';wrap.style.marginBottom='8px';wrap.innerHTML=`<input type="time" value="${v}" aria-label="Horário"><button class="btn danger" type="button">Remover</button>`;wrap.querySelector('button').onclick=()=>wrap.remove();document.getElementById('times').appendChild(wrap)}
+function closeForm(){document.getElementById('medForm').classList.add('hidden')}
+function saveMed(){let name=document.getElementById('mName').value.trim(),times=[...document.querySelectorAll('#times input')].map(x=>x.value).filter(Boolean).sort(),days=[...document.querySelectorAll('#days input:checked')].map(x=>+x.value),start=document.getElementById('mStart').value,end=document.getElementById('mEnd').value;if(!name||!times.length||!days.length||!start){toast('Preencha nome, ao menos um horário, dias e início.');return}if(end&&end<start){toast('A data final precisa ser igual ou posterior à inicial.');return}let old=data.meds.find(x=>x.id===editing);let m={id:editing||crypto.randomUUID(),name,dose:document.getElementById('mDose').value.trim(),route:document.getElementById('mRoute').value,times:[...new Set(times)],days,start,end,notes:document.getElementById('mNotes').value.trim(),active:old?old.active:true};if(old)data.meds=data.meds.map(x=>x.id===editing?m:x);else data.meds.push(m);closeForm();persist();toast('Medicamento salvo.')}
+function editMed(id){openForm(data.meds.find(x=>x.id===id))}
+function toggleMed(id){let m=data.meds.find(x=>x.id===id);m.active=!m.active;persist()}
+function deleteMed(id){if(!confirm('Excluir este medicamento? Os registros anteriores serão mantidos no histórico.'))return;data.meds=data.meds.filter(x=>x.id!==id);persist()}
+function renderHistory(){let date=document.getElementById('historyDate').value||iso();let logs=data.logs.filter(x=>x.date===date).sort((a,b)=>a.time.localeCompare(b.time));document.getElementById('historyList').innerHTML=`<b>${pretty(date)}</b>`+(logs.length?logs.map(l=>`<div class="logrow"><div><b>${esc(l.medName)}</b><div class="small">${l.time}</div></div><span class="status ${l.status==='taken'?'done':'late'}">${l.status==='taken'?'Tomado':'Não tomado'}</span></div>`).join(''):'<div class="empty">Nenhum registro nesta data.</div>')}
+function renderStats(){document.getElementById('activeCount').textContent=data.meds.filter(x=>x.active).length;document.getElementById('doneCount').textContent=data.logs.filter(x=>x.date===iso()&&x.status==='taken').length;let html='';for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let s=iso(d),items=doseItems(s),done=items.filter(x=>x.s==='taken').length,pct=items.length?done/items.length*100:0;html+=`<div style="margin:12px 0"><div class="logrow"><span>${new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit'})}</span><b>${done}/${items.length}</b></div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`}document.getElementById('weeklyStats').innerHTML=html}
+function renderAll(){renderHome();renderMeds();renderHistory();renderStats()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportBackup(){let blob=new Blob([JSON.stringify({app:'Meu Controle de Medicamentos',version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-meu-controle-'+iso()+'.json';a.click();URL.revokeObjectURL(url);toast('Backup exportado. Agora salve o arquivo no Google Drive.')}
+function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let obj=JSON.parse(r.result);if(!obj.data||!Array.isArray(obj.data.meds)||!Array.isArray(obj.data.logs))throw Error();if(!confirm('Substituir os dados atuais pelo conteúdo do backup?'))return;data=obj.data;persist();toast('Backup restaurado com sucesso.')}catch(err){toast('Arquivo de backup inválido.')}e.target.value=''};r.readAsText(f)}
+function clearAll(){if(confirm('Tem certeza? Isso apagará medicamentos e registros salvos neste navegador.')){data={meds:[],logs:[]};persist();toast('Dados apagados.')}}
+async function enableNotifications(){if(!('Notification'in window)){toast('Este navegador não oferece notificações.');return}let p=await Notification.requestPermission();document.getElementById('notifyState').textContent=p==='granted'?'Permissão concedida. Lembretes experimentais funcionam enquanto esta página estiver aberta.':'Permissão não concedida.';if(p==='granted')toast('Notificações autorizadas.')}
+function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date(),date=iso(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');doseItems(date).filter(x=>x.t===hm&&x.s==='pending').forEach(x=>new Notification('Hora do medicamento',{body:x.m.name+' · '+(x.m.dose||'Confira sua prescrição')}))}
+document.getElementById('historyDate').value=iso();renderAll();setInterval(checkReminders,30000);
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

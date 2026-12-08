@@ -1,0 +1,9 @@
+{
+  "name": "Meu Controle de Medicamentos",
+  "short_name": "Meu Controle",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f4fb",
+  "theme_color": "#7657e8",
+  "lang": "pt-BR"
+}

@@ -1,0 +1,2 @@
+# Meu Controle — Android
+Versão de teste nativa com interface local e AlarmManager. Permita alarmes e notificações em Backup. Teste com tela bloqueada, inclusive após reiniciar. O lembrete usa uma notificação sonora e não um despertador contínuo. Dados do PWA precisam ser exportados e importados manualmente. Sem integração automática com Drive. Não substitui orientação de saúde; mantenha alarmes habituais até validar o funcionamento. APK de depuração para teste, não publicação na Play Store.
